@@ -53,8 +53,29 @@ public class HelloApplication extends Application {
         setupTableView();
         tableView.setItems(getSampleStudents());
 
+        HBox bottomButtons = new HBox(10);
+        bottomButtons.setPadding(new Insets(10, 20, 10, 20));
+        bottomButtons.setAlignment(Pos.CENTER_RIGHT);
+
+        Button clearBtn = new Button("Clear");
+        Button addBtn = new Button("Add");
+        Button deleteBtn = new Button("Delete");
+        Button editBtn = new Button("Edit");
+
+        clearBtn.setOnAction(e -> clearFields());
+        addBtn.setOnAction(e -> System.out.println("Add clicked"));
+        deleteBtn.setOnAction(e -> deleteStudent());
+        editBtn.setOnAction(e -> System.out.println("Edit clicked"));
+
+        bottomButtons.getChildren().addAll(clearBtn, addBtn, deleteBtn, editBtn);
+
+        Label statusLabel = new Label("No content in table");
+        statusLabel.setPadding(new Insets(5, 20, 5, 20));
+        statusLabel.setStyle("-fx-font-style: italic; -fx-text-fill: #7f8c8d;");
+
         VBox topContainer = new VBox(titleLabel, menuBar, inputPane);
-        VBox centerContainer = new VBox(tableView);
+        VBox centerContainer = new VBox(tableView, bottomButtons, statusLabel);
+        VBox.setVgrow(tableView, Priority.ALWAYS);
 
         BorderPane root = new BorderPane();
         root.setTop(topContainer);
@@ -98,16 +119,33 @@ public class HelloApplication extends Application {
         );
     }
 
+    private void clearFields() {
+        lastNameField.clear();
+        deptField.clear();
+        majorField.clear();
+        emailField.clear();
+        imageUrlField.clear();
+    }
+
+    private void deleteStudent() {
+        Student selected = tableView.getSelectionModel().getSelectedItem();
+        if (selected != null) {
+            tableView.getItems().remove(selected);
+        }
+    }
+
     private MenuBar createMenuBar() {
         MenuBar menuBar = new MenuBar();
 
         Menu fileMenu = new Menu("File");
+        MenuItem exitItem = new MenuItem("Exit");
+        exitItem.setOnAction(e -> System.exit(0));
         fileMenu.getItems().addAll(
                 new MenuItem("New"),
                 new MenuItem("Open"),
                 new MenuItem("Save"),
                 new SeparatorMenuItem(),
-                new MenuItem("Exit")
+                exitItem
         );
 
         Menu editMenu = new Menu("Edit");
@@ -124,10 +162,20 @@ public class HelloApplication extends Application {
         );
 
         Menu helpMenu = new Menu("Help");
-        helpMenu.getItems().add(new MenuItem("About"));
+        MenuItem aboutItem = new MenuItem("About");
+        aboutItem.setOnAction(e -> showAbout());
+        helpMenu.getItems().add(aboutItem);
 
         menuBar.getMenus().addAll(fileMenu, editMenu, themeMenu, helpMenu);
         return menuBar;
+    }
+
+    private void showAbout() {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("About");
+        alert.setHeaderText("FSC CSC325 Full Stack Project");
+        alert.setContentText("Sample JavaFX application with menus and table.");
+        alert.showAndWait();
     }
 
     public static class Student {
